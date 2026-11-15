@@ -594,6 +594,16 @@ install_macos_tools() {
         print_success "Alt-Tab installed"
     fi
 
+    # Thaw: shows menu bar icons hidden behind the MacBook notch in a second
+    # bar. The stable cask needs macOS 26+; macOS 27 needs the thaw@beta cask.
+    if [ -d "/Applications/Thaw.app" ]; then
+        print_success "Thaw already installed"
+    elif brew install --cask thaw; then
+        print_success "Thaw installed (grant Accessibility and enable the Thaw Bar on first launch)"
+    else
+        print_warning "Thaw failed to install; install it manually: brew install --cask thaw"
+    fi
+
     # Zed's terminal launcher is named "cli" inside the app bundle.
     local zed_cli="/Applications/Zed.app/Contents/MacOS/cli"
     if [ -x "$zed_cli" ]; then

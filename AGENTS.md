@@ -90,6 +90,7 @@ The setup script automatically installs:
 - Global Copilot skills from pstack: `unslop`, `bro`, `show-me-your-work`, `teach`,
   `why`, and `how`; existing skills are preserved
 - Fonts: Hack Nerd Font, ProFont Nerd Font (required by WezTerm and Zed configs)
-- macOS apps: AeroSpace, Rectangle, Alt-Tab
+- macOS apps: AeroSpace, Rectangle, Alt-Tab, Thaw (menu bar manager with a
+  notch-friendly overflow bar)
 - macOS startup apps: 1Password, Cotypist, DisplayLink, Logitech G Hub, OpenIn
   (set as default browser), Wispr Flow, and Amphetamine (via `mas`, App Store only)

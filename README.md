@@ -99,6 +99,10 @@ a project, following [nvm's zsh integration](https://github.com/nvm-sh/nvm#zsh).
 - [AeroSpace](https://github.com/nikitabobko/AeroSpace) - Tiling window manager
 - [Rectangle](https://rectangleapp.com/) - Window management
 - [Alt-Tab](https://alt-tab-macos.netlify.app/) - Windows-style alt-tab
+- [Thaw](https://github.com/thaw-app/Thaw) - Menu bar manager; its Thaw Bar shows
+  icons hidden behind the MacBook notch. On first launch, grant Accessibility
+  and enable the Thaw Bar (Screen Recording is optional). The stable cask needs
+  macOS 26; on macOS 27 use `brew install --cask thaw@beta`.
 - [Zed](https://zed.dev/) - Editor, with `zed <folder>` available on the shell PATH
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) - Docker Engine,
   CLI, Buildx and Compose; open the app after setup to complete first-run setup.

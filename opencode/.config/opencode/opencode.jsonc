@@ -2,11 +2,11 @@
   "$schema": "https://opencode.ai/config.json",
   "permission": "allow",
   "mcp": {
-    "fluent": {
-      "type": "remote",
-      // "url": "http://localhost:8000/mcp/server",
-      "url": "https://chat-minefield.fluentui.dev/mcp/server",
-      "enabled": true
+    "servers": {
+      "rohlik": {
+        "type": "remote",
+        "url": "https://mcp.rohlik.cz/mcp"
+      }
     }
   }
 }

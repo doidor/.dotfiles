@@ -47,6 +47,7 @@ The dotfiles include availability checks, so missing optional tools won't cause 
 
 - [neovim](https://neovim.io/) - Text editor (configured as primary `$EDITOR`)
 - [tmux](https://github.com/tmux/tmux) - Terminal multiplexer
+- [Herdr](https://herdr.dev/) - Terminal multiplexer for coding agents
 - [WezTerm](https://wezfurlong.org/wezterm/) - Terminal emulator (configured to launch tmux)
 - [fzf](https://github.com/junegunn/fzf) - Fuzzy finder for command history and files
 - [ripgrep](https://github.com/BurntSushi/ripgrep) - Fast text search (rg command)
@@ -96,7 +97,10 @@ a project, following [nvm's zsh integration](https://github.com/nvm-sh/nvm#zsh).
 
 #### macOS Specific (Optional)
 
-- [AeroSpace](https://github.com/nikitabobko/AeroSpace) - Tiling window manager
+- [Spaceman](https://anoma.ly/spaceman/) - Tiling window manager for Apple silicon
+  on macOS 14+. Setup uses `brew install --cask anomalyco/tap/spaceman`.
+  If upgrading, disable AeroSpace at login and quit it before opening Spaceman.
+  Grant Accessibility when prompted and configure shortcuts and login in the app.
 - [Rectangle](https://rectangleapp.com/) - Window management
 - [Alt-Tab](https://alt-tab-macos.netlify.app/) - Windows-style alt-tab
 - [Thaw](https://github.com/thaw-app/Thaw) - Menu bar manager; its Thaw Bar shows
@@ -112,7 +116,6 @@ a project, following [nvm's zsh integration](https://github.com/nvm-sh/nvm#zsh).
 
 #### Other Optional Tools
 
-- [Herdr](https://herdr.dev/) - Optional terminal multiplexer; install separately
 - [Fig](https://fig.io/) - Terminal autocomplete and workflows
 - [LM Studio](https://lmstudio.ai/) - Local LLM inference
 
@@ -198,14 +201,13 @@ Confirmation prompts inside ccmux and tmux's session picker are unchanged.
 
 ### Herdr keybindings
 
-The optional Herdr 0.9+ profile lives in `herdr/.config/herdr/`. It maps the
+The Herdr 0.9+ profile lives in `herdr/.config/herdr/`. It maps the
 custom tmux shortcuts and common tmux defaults to Herdr-native actions without
-changing the tmux or WezTerm configurations. `./setup.sh` stows this package;
-Herdr itself is installed separately. If Herdr is available during setup,
-`./setup.sh` also installs [herdr-nvim](https://github.com/ChmaraX/herdr-nvim)
+changing the tmux or WezTerm configurations. On Linux and macOS, `./setup.sh`
+installs Herdr via Homebrew, stows this package, then installs
+[herdr-nvim](https://github.com/ChmaraX/herdr-nvim)
 for its per-tab Neovim sidebar and file picker. Neovim's lazy.nvim installs the
-annotation half; it requires Neovim 0.10+ and Herdr 0.7.5+. If you install Herdr
-later, rerun `./setup.sh` to install the plugin. A disabled installation remains
+annotation half; it requires Neovim 0.10+ and Herdr 0.7.5+. A disabled installation remains
 disabled; use `herdr plugin enable chmarax.herdr-nvim` to reactivate it. Inside
 Neovim, `<leader>ac` comments code, `<leader>al` lists comments, and `<leader>as`
 sends them to an agent.
@@ -229,6 +231,7 @@ Agents header overrides this default.
 | `prefix + n/p` / `prefix + 1..9` | Next/previous tab / select a tab |
 | `prefix + &` / `prefix + x` | Close a tab / pane |
 | `prefix + N` | Create a workspace |
+| `prefix + G` | Create a worktree from a new or existing branch |
 | `prefix + w` or `prefix + s` | Native workspace navigation, not the tmux fzf picker |
 | `prefix + Ctrl+O` or `prefix + q` | Herdr's go-to picker, not ccmux |
 | `prefix + Ctrl+w` or `prefix + ;` | Global last-pane toggle across tabs and workspaces |
@@ -242,6 +245,11 @@ Agents header overrides this default.
 | `prefix + $` / `prefix + (` / `prefix + )` | Rename / previous / next workspace |
 | `prefix + Q` / `prefix + g` | Herdr settings / jump to a notification target |
 | `prefix + d` / `prefix + ?` | Detach / show active keybindings |
+
+For an existing branch, enter its name in the worktree dialog. If it is already
+checked out in another folder, commit or stash changes there and switch that
+folder to another branch first. Uncommitted changes and running agents are not
+moved to the new worktree.
 
 Herdr's built-in `prefix + [` copy mode remains available. Resize steps and key
 repetition follow Herdr's behavior rather than tmux's five-cell steps and
@@ -361,7 +369,7 @@ The test script validates:
 - Shell script syntax (setup.sh) using shellcheck
 - Zsh configuration syntax and nvm auto-switching behavior
 - Lua configurations (Neovim, WezTerm)
-- TOML configurations (AeroSpace, Herdr)
+- TOML configurations (Herdr)
 - Herdr launcher and tmux importer behavior without starting agents; keybindings and Copilot detection when Herdr is installed
 - Copilot package links, conflict backups, repeated setup, and app-data isolation
 - Git configuration

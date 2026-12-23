@@ -188,7 +188,6 @@ echo
 # Test 4: TOML configurations
 echo -e "${BLUE}→ Checking TOML configurations...${NC}"
 TOML_CONFIGS=(
-    "aerospace/.aerospace.toml"
     "herdr/.config/herdr/config.toml"
     "herdr/.config/herdr/agent-detection/copilot.toml"
 )

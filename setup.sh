@@ -195,6 +195,7 @@ install_core_tools() {
         "neovim|nvim"
         "go|go"
         "tmux|tmux"
+        "herdr|herdr"
         "fzf|fzf"
         "ripgrep|rg"
         "tree-sitter-cli|tree-sitter"
@@ -570,12 +571,18 @@ install_macos_tools() {
 
     print_header "Installing macOS-specific tools..."
 
-    # AeroSpace
-    if [ -d "/Applications/AeroSpace.app" ]; then
-        print_success "AeroSpace already installed"
+    # The unqualified spaceman cask installs a different app.
+    if [ -d "/Applications/Spaceman.app" ] || [ -d "$HOME/Applications/Spaceman.app" ]; then
+        print_success "Spaceman already installed"
+    elif [ "$(uname -m)" != arm64 ] || [ "$(sw_vers -productVersion | cut -d. -f1)" -lt 14 ]; then
+        print_warning "Skipping Spaceman: requires Apple silicon and macOS 14 or later"
+    elif brew install --cask anomalyco/tap/spaceman; then
+        print_success "Spaceman installed (grant Accessibility on first launch)"
     else
-        brew install --cask nikitabobko/tap/aerospace
-        print_success "AeroSpace installed"
+        print_warning "Spaceman failed to install; retry with brew install --cask anomalyco/tap/spaceman"
+    fi
+    if [ -d "/Applications/AeroSpace.app" ]; then
+        print_warning "Disable AeroSpace at login and quit it before starting Spaceman"
     fi
 
     # Rectangle
@@ -678,8 +685,6 @@ install_startup_apps() {
 
     print_header "Installing startup apps..."
 
-    # AeroSpace is handled in install_macos_tools; its stowed .aerospace.toml
-    # already sets start-at-login = true.
     # Entries are "cask token|installed app bundle". The bundle check keeps this
     # idempotent when an app was installed manually rather than through brew.
     # displaylink and logitech-g-hub use pkg installers and will prompt for
@@ -837,6 +842,17 @@ stow_dotfiles() {
     # apart from a file this repository already owns.
     local repo_root
     repo_root="$(pwd -P)"
+
+    # Remove only the broken link left by the retired Stow package.
+    local old_config="$HOME/.aerospace.toml"
+    if [ -L "$old_config" ] && [ ! -e "$old_config" ]; then
+        local target
+        target=$(readlink "$old_config")
+        [[ "$target" = /* ]] || target="$HOME/$target"
+        if [ "$target" = "$repo_root/aerospace/.aerospace.toml" ]; then
+            unlink "$old_config"
+        fi
+    fi
 
     # Backup existing dotfiles that might conflict
     backup_dir="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"

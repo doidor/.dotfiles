@@ -37,6 +37,7 @@
 	helper = !/opt/homebrew/bin/gh auth git-credential
 [credential "azrepos:org/1esgitops"]
 	username = popatudor@microsoft.com
+	azureAuthority = https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47
 [credential "azrepos:org/office"]
 	username = popatudor@microsoft.com
 	azureAuthority = https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47
@@ -53,3 +54,5 @@
 [credential "https://gist.msft.ghe.com"]
 	helper =
 	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://microsoft.ghe.com"]
+	provider = github

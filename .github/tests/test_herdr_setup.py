@@ -48,6 +48,28 @@ LIST_CALL = "plugin list --plugin chmarax.herdr-nvim --json"
 INSTALL_CALL = "plugin install ChmaraX/herdr-nvim --yes"
 
 
+class HerdrCoreSetupTests(unittest.TestCase):
+    def test_linux_installs_missing_herdr_only_once(self):
+        core = re.search(
+            r"(?ms)^install_core_tools\(\) \{.*?^\}",
+            SETUP.read_text(encoding="utf-8"),
+        ).group()
+        result = subprocess.run(
+            ["bash", "-c", HARNESS + core + r"""
+OS=linux
+HERDR_TEST_PRESENT=0
+brew() {
+    printf 'brew %s\n' "$*"
+    if [ "$*" = "install herdr" ]; then HERDR_TEST_PRESENT=1; fi
+}
+install_core_tools
+install_core_tools
+"""],
+            check=True, capture_output=True, text=True,
+        )
+        self.assertEqual(result.stdout.splitlines().count("brew install herdr"), 1)
+
+
 class HerdrPluginSetupTests(unittest.TestCase):
     def run_installer(
         self, *, plugins=(), present=True, list_fail=False, install_fail=False, response=None

@@ -6,10 +6,9 @@ This repository contains personal dotfiles for macOS and Linux systems. The conf
 
 ```
 .dotfiles/
-├── aerospace/          # AeroSpace tiling window manager config (macOS)
 ├── copilot/            # Personal agents, build-crew skill, and reply preferences
 ├── git/                # Git configuration
-├── herdr/              # Optional Herdr multiplexer config and helpers
+├── herdr/              # Herdr multiplexer config and helpers
 ├── nvim/               # Neovim configuration (Lua-based)
 ├── qmk/                # QMK keyboard firmware mappings
 ├── tmux/               # Tmux terminal multiplexer config
@@ -49,7 +48,7 @@ This repository contains personal dotfiles for macOS and Linux systems. The conf
   and `prefix + S` toggles its sidebar
 - In tmux, `prefix + x` closes the current pane, `prefix + &` closes the current
   window, and `prefix + X` closes the current session, all without confirmation.
-- Herdr's optional profile has a separate tmux-style keymap.
+- Herdr's profile has a separate tmux-style keymap.
   Helpers live in `herdr/.config/herdr/scripts/` and are shellchecked by
   `./test.sh`. Do not route Herdr picker bindings through ccmux: it only
   controls tmux panes. Keep the existing tmux and WezTerm setup independent.
@@ -75,7 +74,7 @@ This repository contains personal dotfiles for macOS and Linux systems. The conf
 
 The setup script automatically installs:
 - Homebrew (package manager)
-- Core tools: neovim, Go, tmux, fzf, ripgrep, tree-sitter-cli (builds nvim-treesitter
+- Core tools: neovim, Go, tmux, Herdr, fzf, ripgrep, tree-sitter-cli (builds nvim-treesitter
   parsers), WezTerm
 - Shell: zsh, oh-my-zsh, zsh-autosuggestions, zsh-syntax-highlighting
 - Enhancements: zoxide, direnv, lazygit, hunk (diff review in ccmux), chafa
@@ -90,7 +89,7 @@ The setup script automatically installs:
 - Global Copilot skills from pstack: `unslop`, `bro`, `show-me-your-work`, `teach`,
   `why`, and `how`; existing skills are preserved
 - Fonts: Hack Nerd Font, ProFont Nerd Font (required by WezTerm and Zed configs)
-- macOS apps: AeroSpace, Rectangle, Alt-Tab, Thaw (menu bar manager with a
+- macOS apps: Spaceman (Apple silicon, macOS 14+), Rectangle, Alt-Tab, Thaw (menu bar manager with a
   notch-friendly overflow bar)
 - macOS startup apps: 1Password, Cotypist, DisplayLink, Logitech G Hub, OpenIn
   (set as default browser), Wispr Flow, and Amphetamine (via `mas`, App Store only)

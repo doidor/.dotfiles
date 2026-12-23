@@ -18,7 +18,7 @@ jobs:
       - name: Install validation tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y shellcheck lua5.4 zsh tmux stow
+          sudo apt-get install -y shellcheck lua5.4 zsh stow
 
           # Install taplo for TOML validation
           curl -fsSL https://github.com/tamasfe/taplo/releases/latest/download/taplo-linux-x86_64.gz | gunzip -c | sudo tee /usr/local/bin/taplo > /dev/null
@@ -44,12 +44,12 @@ jobs:
       - name: Debug stow results
         run: |
           echo "Checking what was stowed..."
-          ls -la ~/ | grep -E "^\.|zshrc|gitconfig|tmux.conf" || echo "No dotfiles found in home"
+          ls -la ~/ | grep -E "^\.|zshrc|gitconfig" || echo "No dotfiles found in home"
           echo "---"
           echo "Checking if symlinks exist:"
           ls -la ~/.zshrc || echo "~/.zshrc does not exist"
           ls -la ~/.gitconfig || echo "~/.gitconfig does not exist"
-          ls -la ~/.tmux.conf || echo "~/.tmux.conf does not exist"
+          ls -la ~/.config/herdr/config.toml
 
       - name: Verify zsh configuration loads
         run: |
@@ -57,12 +57,11 @@ jobs:
           eval "$(/opt/homebrew/bin/brew shellenv)" || eval "$(/usr/local/bin/brew shellenv)"
           zsh -c "source ~/.zshrc && echo 'zsh config loaded successfully'"
 
-      - name: Verify tmux configuration loads
+      - name: Verify Herdr installation
         run: |
           eval "$(/opt/homebrew/bin/brew shellenv)" || eval "$(/usr/local/bin/brew shellenv)"
-          if command -v tmux >/dev/null 2>&1; then
-            tmux -f ~/.tmux.conf list-keys >/dev/null 2>&1 || echo "tmux config check skipped (plugins may not be installed)"
-          fi
+          herdr --version
+          test ! -L ~/.tmux.conf
 
       - name: Verify neovim configuration
         run: |
@@ -91,7 +90,7 @@ jobs:
         run: |
           eval "$(/opt/homebrew/bin/brew shellenv)" || eval "$(/usr/local/bin/brew shellenv)"
           echo "Installed tools:"
-          for cmd in zsh tmux nvim git stow fzf rg; do
+          for cmd in zsh herdr nvim git stow fzf rg; do
             if command -v $cmd >/dev/null 2>&1; then
               echo "✓ $cmd: $($cmd --version 2>&1 | head -1)"
             else
@@ -116,12 +115,12 @@ jobs:
       - name: Debug stow results
         run: |
           echo "Checking what was stowed..."
-          ls -la ~/ | grep -E "^\.|zshrc|gitconfig|tmux.conf" || echo "No dotfiles found in home"
+          ls -la ~/ | grep -E "^\.|zshrc|gitconfig" || echo "No dotfiles found in home"
           echo "---"
           echo "Checking if symlinks exist:"
           ls -la ~/.zshrc || echo "~/.zshrc does not exist"
           ls -la ~/.gitconfig || echo "~/.gitconfig does not exist"
-          ls -la ~/.tmux.conf || echo "~/.tmux.conf does not exist"
+          ls -la ~/.config/herdr/config.toml
 
       - name: Verify zsh configuration loads
         run: |
@@ -129,12 +128,11 @@ jobs:
           eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           zsh -c "source ~/.zshrc && echo 'zsh config loaded successfully'"
 
-      - name: Verify tmux configuration loads
+      - name: Verify Herdr installation
         run: |
           eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-          if command -v tmux >/dev/null 2>&1; then
-            tmux -f ~/.tmux.conf list-keys >/dev/null 2>&1 || echo "tmux config check skipped (plugins may not be installed)"
-          fi
+          herdr --version
+          test ! -L ~/.tmux.conf
 
       - name: Verify neovim configuration
         run: |
@@ -163,7 +161,7 @@ jobs:
         run: |
           eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           echo "Installed tools:"
-          for cmd in zsh tmux nvim git stow fzf rg; do
+          for cmd in zsh herdr nvim git stow fzf rg; do
             if command -v $cmd >/dev/null 2>&1; then
               echo "✓ $cmd: $($cmd --version 2>&1 | head -1)"
             else
@@ -184,7 +182,7 @@ jobs:
       - name: Test stow dry-run
         run: |
           echo "Testing stow operations (dry-run)..."
-          stow -n -v -t ~ zsh git tmux 2>&1 | tee stow-output.log
+          stow --no-folding -n -v -t ~ zsh git herdr 2>&1 | tee stow-output.log
           stow --no-folding -n -v -t ~ copilot 2>&1 | tee -a stow-output.log
 
           # Check for conflicts
@@ -198,13 +196,13 @@ jobs:
       - name: Test actual stow
         run: |
           # Actually create symlinks
-          stow -v -t ~ zsh git tmux
+          stow --no-folding -v -t ~ zsh git herdr
           stow --no-folding -v -t ~ copilot
 
           # Verify symlinks were created
           [ -L ~/.zshrc ] && echo "✓ .zshrc symlinked"
           [ -L ~/.gitconfig ] && echo "✓ .gitconfig symlinked"
-          [ -L ~/.tmux.conf ] && echo "✓ .tmux.conf symlinked"
+          test ~/.config/herdr/config.toml -ef herdr/.config/herdr/config.toml
           for path in .agents/skills/build-crew/SKILL.md \
             .copilot/copilot-instructions.md \
             .copilot/agents/paranoid.agent.md .copilot/agents/surveyor.agent.md; do

@@ -11,7 +11,7 @@ This repository contains personal dotfiles for macOS and Linux systems. The conf
 ├── herdr/              # Herdr multiplexer config and helpers
 ├── nvim/               # Neovim configuration (Lua-based)
 ├── qmk/                # QMK keyboard firmware mappings
-├── tmux/               # Tmux terminal multiplexer config
+├── tmux/               # Legacy tmux config (manual Stow only)
 ├── vial/               # Vial keyboard configuration
 ├── wezterm/            # WezTerm terminal emulator config
 ├── zed/                # Zed editor configuration
@@ -67,25 +67,23 @@ This repository contains personal dotfiles for macOS and Linux systems. The conf
 
 1. Edit files directly in this repository
 2. Run `./test.sh` to validate syntax before committing
-3. Run `stow <folder>` to apply changes (`stow --no-folding copilot` for Copilot),
+3. Run `stow <folder>` to apply changes (use `--no-folding` for Copilot and Herdr),
    or `./setup.sh` for full reinstall
 
 ## Dependencies
 
 The setup script automatically installs:
 - Homebrew (package manager)
-- Core tools: neovim, Go, tmux, Herdr, fzf, ripgrep, tree-sitter-cli (builds nvim-treesitter
+- Core tools: neovim, Go, Herdr, fzf, ripgrep, tree-sitter-cli (builds nvim-treesitter
   parsers), WezTerm
 - Shell: zsh, oh-my-zsh, zsh-autosuggestions, zsh-syntax-highlighting
-- Enhancements: zoxide, direnv, lazygit, hunk (diff review in ccmux), chafa
-  (sixel image viewer for tmux)
+- Enhancements: zoxide, direnv, lazygit, hunk
 - Developer CLIs: azure-cli (`az`), gh
 - macOS container tools: Docker Desktop (including Docker CLI, Buildx and Compose),
   plus Colima and QEMU as an alternative; provisioning does not start a VM or
   accept Docker's license
 - Version managers: nvm, pyenv, bun
-- AI tools: opencode, GitHub Copilot CLI (`copilot-cli` cask on macOS, npm elsewhere),
-  ccmux and its `relay` skill for Copilot (`prefix + Ctrl+O` opens ccmux)
+- AI tools: opencode, GitHub Copilot CLI (`copilot-cli` cask on macOS, npm elsewhere)
 - Global Copilot skills from pstack: `unslop`, `bro`, `show-me-your-work`, `teach`,
   `why`, and `how`; existing skills are preserved
 - Fonts: Hack Nerd Font, ProFont Nerd Font (required by WezTerm and Zed configs)

@@ -1,9 +1,6 @@
 -- Pull in the wezterm API
 local wezterm = require 'wezterm'
 
--- Temporary trial: set to false to start tmux again.
-local use_herdr = true
-
 -- This table will hold the configuration.
 local config = {}
 
@@ -30,26 +27,25 @@ config.colors = {
 config.show_tabs_in_tab_bar = false
 config.hide_tab_bar_if_only_one_tab = true
 
--- Find tmux in common locations (portable across macOS Apple Silicon, Intel, Linux)
-local tmux_paths = {
-  '/opt/homebrew/bin/tmux',    -- macOS Apple Silicon
-  '/usr/local/bin/tmux',        -- macOS Intel
-  '/home/linuxbrew/.linuxbrew/bin/tmux',  -- Linux Homebrew
-  '/usr/bin/tmux',              -- Linux system
-  'tmux',                       -- Fallback to PATH
+local herdr_paths = {
+  wezterm.home_dir .. '/.local/bin/herdr',
+  '/opt/homebrew/bin/herdr',
+  '/usr/local/bin/herdr',
+  '/home/linuxbrew/.linuxbrew/bin/herdr',
+  wezterm.home_dir .. '/.linuxbrew/bin/herdr',
+  '/usr/bin/herdr',
 }
 
-local tmux_cmd = 'tmux'
-for _, path in ipairs(tmux_paths) do
+for _, path in ipairs(herdr_paths) do
   local f = io.open(path, 'r')
   if f ~= nil then
     io.close(f)
-    tmux_cmd = path
+    config.default_prog = { path }
     break
   end
 end
 
-if use_herdr then
+do
   -- Herdr can merge a quick Escape press with its Kitty key-release event.
   config.enable_kitty_keyboard = false
 
@@ -79,9 +75,6 @@ if use_herdr then
     ))
   end
 
-  config.default_prog = { wezterm.home_dir .. '/.local/bin/herdr' }
-else
-  config.default_prog = { tmux_cmd, '-T 256' }
 end
 
 -- and finally, return the configuration to wezterm

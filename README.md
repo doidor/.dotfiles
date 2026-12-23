@@ -10,7 +10,7 @@ On a fresh machine, bootstrap everything with a single command:
 curl -fsSL https://doidor.github.io/.dotfiles/install.sh | bash
 ```
 
-This clones the repo into `~/.dotfiles` (or updates it if it already exists) and runs `setup.sh`, which installs dependencies and [stows](https://www.gnu.org/software/stow/manual/stow.html) all folders. The script lives in [`bootstrap/install.sh`](bootstrap/install.sh) and is published to GitHub Pages automatically by [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml).
+This clones the repo into `~/.dotfiles` (or updates it if it already exists) and runs `setup.sh`, which installs dependencies and [stows](https://www.gnu.org/software/stow/manual/stow.html) the default packages. The script lives in [`bootstrap/install.sh`](bootstrap/install.sh) and is published to GitHub Pages automatically by [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml).
 
 > The `doidor.github.io` URL redirects to the canonical `https://tudorpopa.com/.dotfiles/install.sh` — both work. Always review a script before piping it into a shell.
 
@@ -46,9 +46,8 @@ The dotfiles include availability checks, so missing optional tools won't cause 
 #### Core Development Tools
 
 - [neovim](https://neovim.io/) - Text editor (configured as primary `$EDITOR`)
-- [tmux](https://github.com/tmux/tmux) - Terminal multiplexer
 - [Herdr](https://herdr.dev/) - Terminal multiplexer for coding agents
-- [WezTerm](https://wezfurlong.org/wezterm/) - Terminal emulator (configured to launch tmux)
+- [WezTerm](https://wezfurlong.org/wezterm/) - Terminal emulator (configured to launch Herdr)
 - [fzf](https://github.com/junegunn/fzf) - Fuzzy finder for command history and files
 - [ripgrep](https://github.com/BurntSushi/ripgrep) - Fast text search (rg command)
 - [tree-sitter-cli](https://github.com/tree-sitter/tree-sitter) - Builds the parsers nvim-treesitter installs
@@ -59,14 +58,6 @@ The dotfiles include availability checks, so missing optional tools won't cause 
 - [direnv](https://direnv.net/) - Automatic environment variable loading per directory
 - [lazygit](https://github.com/jesseduffield/lazygit) - Terminal UI for git
 - [hunk](https://github.com/modem-dev/hunk) - Terminal diff review with comments for coding agents
-
-Open the full ccmux picker with `prefix + Ctrl+O`, select a session, and press
-`d` to review its working-tree diff in hunk. You can also run `hunk diff` directly.
-
-Setup also installs ccmux's `relay` skill globally for GitHub Copilot, using the
-installed ccmux release. Existing relay skills are left unchanged. Use the
-picker's `m` menu and **Hand off** action, or ask Copilot to relay an existing
-session's response to another session.
 
 Setup also installs [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s
 `unslop`, `bro`, `show-me-your-work`, `teach`, `why`, and `how` skills globally for
@@ -181,29 +172,11 @@ tools, but this workflow requires Copilot CLI's native agents and `paranoid`.
 These files provide instructions, not a hard word counter or a code-enforced
 review loop.
 
-### Tmux plugin setup
-
-`./setup.sh` initializes TPM's plugin directory synchronously and installs the
-plugins declared in `.tmux.conf`, including from a fresh WSL or non-tmux shell.
-No interactive tmux session is required, and existing panes are not restarted.
-If tmux itself is unavailable, setup warns and skips its plugins; install tmux
-and rerun `./setup.sh`.
-
-### Tmux closing shortcuts
-
-With the `Ctrl+b` prefix, lowercase `x` closes the current pane, `&` closes the
-current window, and uppercase `X` closes the entire current tmux session, all
-without confirmation.
-These are kill operations, not detach: contained programs may stop and unsaved
-work may be lost.
-
-Confirmation prompts inside ccmux and tmux's session picker are unchanged.
-
 ### Herdr keybindings
 
-The Herdr 0.9+ profile lives in `herdr/.config/herdr/`. It maps the
-custom tmux shortcuts and common tmux defaults to Herdr-native actions without
-changing the tmux or WezTerm configurations. On Linux and macOS, `./setup.sh`
+The Herdr 0.9+ profile lives in `herdr/.config/herdr/`. Setup skips the legacy
+`tmux` package, TPM, ccmux and its relay skill. Existing installations are
+left alone. On Linux and macOS, `./setup.sh`
 installs Herdr via Homebrew, stows this package, then installs
 [herdr-nvim](https://github.com/ChmaraX/herdr-nvim)
 for its per-tab Neovim sidebar and file picker. Neovim's lazy.nvim installs the
@@ -211,6 +184,10 @@ annotation half; it requires Neovim 0.10+ and Herdr 0.7.5+. A disabled installat
 disabled; use `herdr plugin enable chmarax.herdr-nvim` to reactivate it. Inside
 Neovim, `<leader>ac` comments code, `<leader>al` lists comments, and `<leader>as`
 sends them to an agent.
+
+On Linux, setup prepares Rust (including Cargo), pkg-config and fontconfig
+before installing a missing plugin. If the prebuilt binary needs a newer
+glibc, the plugin builds locally instead. No system glibc upgrade is needed.
 
 Use one Herdr workspace per project, like a tmux session. Herdr tabs correspond
 to tmux windows, and the tab bar sits at the bottom. Separately named Herdr
@@ -287,7 +264,7 @@ including mode and permission badges such as `Autopilot · Allow All ·`.
 This prevents false idle states while preserving the older working hints and
 approval-prompt rules.
 
-After editing this manifest, run `stow herdr` and
+After editing this manifest, run `stow --no-folding herdr` and
 `herdr server reload-agent-manifests`. This reloads detection without restarting
 agents; the regular config-reload shortcut does not reload these rules.
 Local manifests replace, rather than extend, the downloaded rules. Remove this
@@ -303,7 +280,7 @@ preserving session/window names, window order, pane working directories, and
 split proportions. It does not move or restart the processes running in tmux,
 replay commands, copy environment variables, or copy scrollback.
 
-After adding the helper, run `stow herdr` from this repository. It needs
+After adding the helper, run `stow --no-folding herdr` from this repository. It needs
 Python 3.9+, tmux for capture, and Herdr 0.9+ for restore; no Python packages
 are required.
 
@@ -373,7 +350,7 @@ The test script validates:
 - Herdr launcher and tmux importer behavior without starting agents; keybindings and Copilot detection when Herdr is installed
 - Copilot package links, conflict backups, repeated setup, and app-data isolation
 - Git configuration
-- Tmux configuration and headless/existing-server TPM setup
+- Legacy tmux configuration when tmux is available
 
 Install validation tools for complete testing:
 

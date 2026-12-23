@@ -194,7 +194,6 @@ install_core_tools() {
     local tools=(
         "neovim|nvim"
         "go|go"
-        "tmux|tmux"
         "herdr|herdr"
         "fzf|fzf"
         "ripgrep|rg"
@@ -257,9 +256,7 @@ install_fonts() {
 install_shell_enhancements() {
     print_header "Installing shell enhancements..."
 
-    # chafa renders images as sixel, which is the one graphics protocol tmux
-    # understands; see the note in tmux/.tmux.conf.
-    local tools=("zoxide" "direnv" "lazygit" "hunk" "chafa")
+    local tools=("zoxide" "direnv" "lazygit" "hunk")
 
     for tool in "${tools[@]}"; do
         if command_exists "$tool"; then
@@ -477,57 +474,6 @@ install_ai_tools() {
     else
         print_warning "npm not found; skipping GitHub Copilot CLI"
     fi
-
-    # ccmux - tracks every agent session running in tmux; prefix + Ctrl+O in
-    # .tmux.conf opens its picker. Its hooks live in ~/.copilot and
-    # ~/.config/opencode, outside this repo, so install them here too.
-    if command_exists ccmux; then
-        print_success "ccmux already installed"
-    elif brew install epilande/tap/ccmux; then
-        print_success "ccmux installed"
-    else
-        print_warning "ccmux failed to install; install it manually"
-    fi
-
-    if command_exists ccmux; then
-        # Only configures agents found on PATH, and is safe to re-run.
-        if ccmux setup >/dev/null 2>&1; then
-            print_success "ccmux agent hooks installed"
-        else
-            print_warning "ccmux hook setup failed; run 'ccmux setup' manually"
-        fi
-    fi
-}
-
-# Install the ccmux relay skill for GitHub Copilot
-install_ccmux_relay_skill() {
-    print_header "Installing ccmux relay skill..."
-
-    if [ -f "$HOME/.agents/skills/relay/SKILL.md" ] ||
-        [ -f "$HOME/.copilot/skills/relay/SKILL.md" ]; then
-        print_success "relay skill already present; leaving it unchanged"
-        return
-    fi
-
-    if ! command_exists ccmux || ! command_exists copilot || ! command_exists npx; then
-        print_warning "ccmux, Copilot CLI and npx are required for the relay skill; skipping"
-        return
-    fi
-
-    local ccmux_version
-    if ! ccmux_version=$(ccmux --version); then
-        print_warning "Could not determine the ccmux version; skipping relay skill"
-        return
-    fi
-
-    # Keep the skill's instructions compatible with the installed CLI release.
-    if npx --yes -- skills add \
-        "https://github.com/epilande/ccmux/tree/v${ccmux_version}/plugins/ccmux/skills/relay" \
-        --global --agent github-copilot --skill relay --yes; then
-        print_success "ccmux relay skill installed for GitHub Copilot"
-    else
-        print_warning "ccmux relay skill installation failed; rerun ./setup.sh to retry"
-    fi
 }
 
 # Install selected pstack skills for GitHub Copilot
@@ -715,47 +661,6 @@ install_startup_apps() {
     set_default_browser
 }
 
-# Install tmux plugin manager
-install_tpm() {
-    print_header "Installing tmux plugin manager..."
-
-    if [ -d "$HOME/.tmux/plugins/tpm" ]; then
-        print_success "tpm already installed"
-    else
-        git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
-        print_success "tpm installed"
-    fi
-}
-
-# Install every plugin declared with @plugin after the tmux config is stowed.
-install_tmux_plugins() {
-    print_header "Installing tmux plugins..."
-
-    if ! command_exists tmux; then
-        print_warning "tmux is not installed; install it and rerun ./setup.sh to add its plugins"
-        return
-    fi
-
-    local installer="$HOME/.tmux/plugins/tpm/bin/install_plugins"
-    if [ ! -x "$installer" ]; then
-        print_error "TPM plugin installer not found at $installer"
-        return 1
-    fi
-
-    # Stowing the config does not initialize an already-running server.
-    if ! tmux start-server \; set-environment -g TMUX_PLUGIN_MANAGER_PATH "$HOME/.tmux/plugins"; then
-        print_error "Could not initialize tmux plugin path"
-        return 1
-    fi
-
-    if "$installer"; then
-        print_success "tmux plugins installed"
-    else
-        print_error "Failed to install one or more tmux plugins"
-        return 1
-    fi
-}
-
 # Install the optional Herdr plugin after its keybindings are stowed.
 install_herdr_nvim_plugin() {
     print_header "Installing herdr-nvim..."
@@ -803,6 +708,26 @@ else:
             print_warning "herdr-nvim is disabled; run 'herdr plugin enable chmarax.herdr-nvim' to use its shortcuts"
             ;;
         missing)
+            # Upstream builds locally when its Linux binary needs a newer glibc.
+            if [ "$OS" = linux ]; then
+                local PATH="$PATH" PKG_CONFIG_PATH="${PKG_CONFIG_PATH:-}"
+                if ! cargo --version >/dev/null 2>&1 ||
+                    ! rustc --version 2>/dev/null | awk -F'[ .]' '
+                        $2 > 1 || ($2 == 1 && $3 >= 89) { ok=1 }
+                        END { exit !ok }
+                    '; then
+                    brew install rust
+                    PATH="$(brew --prefix rust)/bin:$PATH"
+                fi
+                if ! command_exists pkg-config; then
+                    brew install pkgconf
+                fi
+                if ! pkg-config --exists fontconfig; then
+                    brew install fontconfig
+                    PKG_CONFIG_PATH="$(brew --prefix fontconfig)/lib/pkgconfig:$PKG_CONFIG_PATH"
+                    export PKG_CONFIG_PATH
+                fi
+            fi
             if herdr plugin install ChmaraX/herdr-nvim --yes; then
                 print_success "herdr-nvim installed"
             else
@@ -862,18 +787,20 @@ stow_dotfiles() {
 
     for folder in */; do
         folder="${folder%/}"
-        # Skip directories that are not stow packages (deploy/build assets)
+        # Keep the legacy tmux package available for manual Stow only.
         case "$folder" in
-            bootstrap)
-                echo "  Skipping $folder (not a stow package)"
+            bootstrap|tmux)
+                echo "  Skipping $folder"
                 continue
                 ;;
         esac
 
         local stow_options=()
-        if [ "$folder" = "copilot" ]; then
-            # Keep runtime data out of the repo, including during unstow.
+        if [ "$folder" = "copilot" ] || [ "$folder" = "herdr" ]; then
+            # Keep runtime data and downloaded plugin builds out of the repo.
             stow_options=(--no-folding)
+        fi
+        if [ "$folder" = "copilot" ]; then
             while IFS= read -r rel; do
                 local target="$HOME/$rel"
                 if [ -L "$target" ] &&
@@ -986,13 +913,10 @@ main() {
     install_version_managers
     install_languages
     install_ai_tools
-    install_ccmux_relay_skill
     install_pstack_skills
     install_macos_tools
     install_startup_apps
-    install_tpm
     stow_dotfiles
-    install_tmux_plugins
     install_herdr_nvim_plugin
 
     echo -e "\n${GREEN}╔════════════════════════════════════════╗"

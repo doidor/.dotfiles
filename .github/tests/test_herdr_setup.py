@@ -17,8 +17,12 @@ INSTALLER = re.search(
 HARNESS = r"""
 set -e
 command_exists() {
-    if [ "$1" = herdr ]; then
+    if [ "$1" = tmux ]; then
+        return 1
+    elif [ "$1" = herdr ]; then
         [ "$HERDR_TEST_PRESENT" = 1 ]
+    elif [ "$1" = pkg-config ]; then
+        [ "$HERDR_TEST_TOOLS" = 1 ]
     else
         command -v "$1" >/dev/null 2>&1
     fi
@@ -27,6 +31,16 @@ print_header() { :; }
 print_success() { printf 'success: %s\n' "$1"; }
 print_warning() { printf 'warning: %s\n' "$1"; }
 print_error() { printf 'error: %s\n' "$1"; }
+cargo() { [ "$HERDR_TEST_TOOLS" = 1 ]; }
+rustc() { echo "rustc 1.89.0"; }
+pkg-config() { [ "$HERDR_TEST_TOOLS" = 1 ]; }
+brew() {
+    case "$1" in
+        install) printf 'brew %s\n' "$*" >> "$HERDR_TEST_CALLS" ;;
+        --prefix) printf '/mock/%s\n' "$2" ;;
+        *) return 1 ;;
+    esac
+}
 herdr() {
     printf '%s\n' "$*" >> "$HERDR_TEST_CALLS"
     case "$*" in
@@ -68,16 +82,20 @@ install_core_tools
             check=True, capture_output=True, text=True,
         )
         self.assertEqual(result.stdout.splitlines().count("brew install herdr"), 1)
+        self.assertNotIn("brew install tmux", result.stdout)
 
 
 class HerdrPluginSetupTests(unittest.TestCase):
     def run_installer(
-        self, *, plugins=(), present=True, list_fail=False, install_fail=False, response=None
+        self, *, plugins=(), present=True, list_fail=False, install_fail=False, response=None,
+        platform="macos", tools=False,
     ):
         with tempfile.TemporaryDirectory(prefix="dotfiles-herdr-install-") as temporary:
             calls_path = Path(temporary) / "calls"
             env = {
                 **os.environ,
+                "OS": platform,
+                "HERDR_TEST_TOOLS": "1" if tools else "0",
                 "HERDR_TEST_CALLS": str(calls_path),
                 "HERDR_TEST_PRESENT": "1" if present else "0",
                 "HERDR_TEST_LIST_FAIL": "1" if list_fail else "0",
@@ -99,11 +117,24 @@ class HerdrPluginSetupTests(unittest.TestCase):
         self.assertEqual(calls, [LIST_CALL, INSTALL_CALL])
         self.assertIn("herdr-nvim installed", result.stdout)
 
+    def test_linux_prepares_source_fallback_before_plugin_install(self):
+        result, calls = self.run_installer(platform="linux")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(calls, [
+            LIST_CALL, "brew install rust", "brew install pkgconf",
+            "brew install fontconfig", INSTALL_CALL,
+        ])
+
+    def test_linux_reuses_existing_build_tools(self):
+        result, calls = self.run_installer(platform="linux", tools=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(calls, [LIST_CALL, INSTALL_CALL])
+
     def test_preserves_installed_plugin_and_disabled_state(self):
         for enabled in (True, False):
             with self.subTest(enabled=enabled):
                 plugin = {"plugin_id": "chmarax.herdr-nvim", "enabled": enabled}
-                result, calls = self.run_installer(plugins=(plugin,))
+                result, calls = self.run_installer(plugins=(plugin,), platform="linux")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(calls, [LIST_CALL])
                 if enabled:
